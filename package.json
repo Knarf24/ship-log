@@ -1,0 +1,13 @@
+{
+  "name": "ship-log",
+  "version": "0.1.0",
+  "description": "Turn a GitHub repo's recent commits into verified facts for a build-in-public post.",
+  "type": "module",
+  "license": "MIT",
+  "bin": { "ship-log-facts": "src/cli.js" },
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "facts": "node src/cli.js"
+  },
+  "engines": { "node": ">=20" }
+}
