@@ -19,13 +19,14 @@
       <form id="repo-form">
         <label>Repo <input id="repo" name="repo" placeholder="Knarf24/gesture-kiosk" autocomplete="off" required></label>
         <label>Since <input id="since" name="since" type="date"></label>
+        <label>Time zone <input id="tz" name="tz" placeholder="America/New_York" autocomplete="off"></label>
         <button type="submit" id="go">Read repo</button>
       </form>
       <p class="hint">Try an example:
         <button type="button" class="link" data-repo="Knarf24/gesture-kiosk" data-since="2026-12-14">gesture-kiosk, fix week</button>
         <button type="button" class="link" data-repo="Knarf24/trafficflow" data-since="">trafficflow, whole history</button>
       </p>
-      <p class="hint">Works on any public repo. It reads the newest 30 commits at most, and GitHub allows 60 anonymous requests an hour per visitor.</p>
+      <p class="hint">Works on any public repo. It reads the newest 30 commits at most, and GitHub allows 60 anonymous requests an hour per visitor. Days and hours follow the time zone you set, which starts as your own.</p>
       <p id="status" role="status" aria-live="polite"></p>
       <p id="error" role="alert" hidden></p>
     </section>
@@ -41,8 +42,14 @@
       </details>
     </section>
 
-    <section id="checker" hidden aria-labelledby="s3">
-      <h2 id="s3">3. Check a draft</h2>
+    <section id="cards" hidden aria-labelledby="s3">
+      <h2 id="s3">3. Pick a card</h2>
+      <p class="hint">Eight formats of the same repo, built from the facts above. Download the one you like and post it.</p>
+      <div id="card-grid"></div>
+    </section>
+
+    <section id="checker" hidden aria-labelledby="s4">
+      <h2 id="s4">4. Check a draft</h2>
       <p class="hint">Write the post anywhere, including in Claude, and paste it here. It passes only if every number and date appears in the facts above.</p>
       <label class="block">Draft post <textarea id="draft" rows="8" placeholder="Paste your draft here"></textarea></label>
       <button type="button" id="check">Check draft</button>

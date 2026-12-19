@@ -96,7 +96,7 @@ function holo(m) {
   const box = (val, label, c) => `<div style="flex:1;border:4px solid ${c};border-radius:16px;padding:22px 0 16px;text-align:center"><div class="anton" style="font-size:78px;color:${c};line-height:1">${num(val)}</div><div style="font-size:22px;color:#c9c6e8;margin-top:10px">${label}</div></div>`;
   const size = Math.max(60, Math.min(120, Math.floor(700 / (m.name.length * 0.56))));
   const dayBlocks = allDays({ commits: m.facts.commits, tz: m.facts.tz }, 84).days;
-  const hcols = Math.min(14, Math.max(7, Math.ceil(Math.sqrt(dayBlocks.length * 1.6))));
+  const hcols = Math.min(14, Math.max(8, Math.ceil(Math.sqrt(dayBlocks.length * 2.2))));
   const cells = dayBlocks.map((d) => `<i style="background:${d.commits ? a : "rgba(255,255,255,.12)"}"></i>`).join("");
   return page("Ship Log trading card", `body{background:#4a3fe6}
 .card{position:absolute;left:150px;top:90px;width:780px;height:1170px;border-radius:42px;padding:14px;background:linear-gradient(135deg,#ff7ac8,#7fd8ff 40%,#d7ff6a 75%,#ffd36a)}

@@ -66,6 +66,12 @@ The demo page is built from `site/` plus the shared modules in `src/` by
 `npm run build:site`, and published by the "Deploy live demo" workflow. Tests
 guard against those modules using anything a browser does not have.
 
+After a repo is read, the page shows all the card formats as previews with a
+Download PNG button on each. The PNG is drawn in the browser by wrapping the card
+in an SVG image, so nothing is uploaded anywhere. The fonts (Anton, Inter and
+Geist Mono, all under the SIL Open Font License) are bundled in `site/fonts`, so a
+card looks the same on every computer. The command line embeds the same files.
+
 ## Why plain code first
 
 Later steps will have Claude draft the post from these facts only, then check

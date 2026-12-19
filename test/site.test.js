@@ -7,7 +7,7 @@ import { buildBrief } from "../src/brief.js";
 import { summarize } from "../src/summary.js";
 import { pickAngle } from "../src/angle.js";
 
-const MODULES = ["github", "facts", "summary", "angle", "brief", "check", "time", "story"];
+const MODULES = ["github", "facts", "summary", "angle", "brief", "check", "time", "story", "html", "formats", "cards", "fonts"];
 
 test("modules the browser page uses never touch Node-only features", () => {
   for (const m of MODULES) {
@@ -26,7 +26,7 @@ test("the page imports only modules the build copies", () => {
 
 test("the site build writes the page and every shared module", () => {
   execFileSync("node", ["scripts/build-site.mjs"], { stdio: "pipe" });
-  for (const f of ["index.html", "app.js", "style.css", ...MODULES.map((m) => `src/${m}.js`)]) {
+  for (const f of ["index.html", "app.js", "png.js", "style.css", "fonts/fonts.css", "fonts/anton-latin-400-normal.woff2", ...MODULES.map((m) => `src/${m}.js`)]) {
     assert.ok(existsSync(`_site/${f}`), `_site/${f} is missing`);
   }
 });
@@ -50,4 +50,13 @@ test("the commit cap keeps the newest commits and says so", async () => {
   assert.match(buildBrief(f, summarize(f), pickAngle(f)), /only the newest 2 commits were read \(3 older ones skipped\)/);
   const all = await collectFacts({ repo: "o/r", client });
   assert.equal(all.truncated, false);
+});
+
+test("every font the cards name is bundled, and the CLI and page use the same list", async () => {
+  const { FONTS, fontFaceCss } = await import("../src/fonts.js");
+  for (const f of FONTS) assert.ok(existsSync(`site/fonts/${f.file}`), `${f.file} is missing`);
+  const css = fontFaceCss((f) => `fonts/${f}`);
+  for (const f of FONTS) assert.match(css, new RegExp(`font-family:"${f.family}"`));
+  const page = readFileSync("src/formats.js", "utf8");
+  for (const f of FONTS) assert.ok(page.includes(f.family), `${f.family} is not used by any card`);
 });

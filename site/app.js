@@ -3,10 +3,73 @@ import { summarize } from "./src/summary.js";
 import { pickAngle } from "./src/angle.js";
 import { buildBrief } from "./src/brief.js";
 import { checkDraft, describeProblem } from "./src/check.js";
+import { storyModel, buildCards } from "./src/cards.js";
+import { FONTS, fontFaceCss } from "./src/fonts.js";
+import { cardToPng, embeddedFontCss } from "./png.js";
 
 const MAX_COMMITS = 30;
 const $ = (id) => document.getElementById(id);
 let current = null; // { facts, summary }
+
+// Starts as the visitor's own zone, so the days on the cards match their clock.
+try {
+  $("tz").value = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+} catch {
+  /* leave it empty: dates then follow UTC */
+}
+
+const PREVIEW_WIDTH = 260;
+
+function renderCards(facts, summary, angle) {
+  const grid = $("card-grid");
+  const repoName = facts.repo.fullName.split("/")[1];
+  const cards = buildCards(storyModel(facts, summary, angle));
+  const base = new URL(".", location.href).href;
+  const tiles = cards.map((card) => {
+    const scale = PREVIEW_WIDTH / card.w;
+    const fig = document.createElement("figure");
+    const frame = document.createElement("div");
+    frame.className = "frame";
+    frame.style.width = `${PREVIEW_WIDTH}px`;
+    frame.style.height = `${Math.round(card.h * scale)}px`;
+    const iframe = document.createElement("iframe");
+    iframe.title = `${card.id} card preview`;
+    iframe.setAttribute("sandbox", "allow-same-origin"); // no scripts can run in a card
+    iframe.width = card.w;
+    iframe.height = card.h;
+    iframe.style.transform = `scale(${scale})`;
+    iframe.srcdoc = card.html.replace("</head>", `<base href="${base}"><link rel="stylesheet" href="fonts/fonts.css"></head>`);
+    frame.append(iframe);
+    const cap = document.createElement("figcaption");
+    cap.textContent = card.id === "summary" ? "Link preview (wide)" : card.id[0].toUpperCase() + card.id.slice(1);
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.textContent = "Download PNG";
+    const note = document.createElement("p");
+    note.className = "note";
+    note.setAttribute("role", "status");
+    btn.addEventListener("click", async () => {
+      btn.disabled = true;
+      note.textContent = "";
+      try {
+        const css = await embeddedFontCss(fontFaceCss, FONTS.map((f) => f.file));
+        const blob = await cardToPng(card, css);
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = `${repoName}-${card.file}`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+      } catch (err) {
+        note.textContent = `Could not make the PNG: ${err.message}`;
+      } finally {
+        btn.disabled = false;
+      }
+    });
+    fig.append(frame, cap, btn, note);
+    return fig;
+  });
+  grid.replaceChildren(...tiles);
+}
 
 function cleanRepo(text) {
   return text.trim().replace(/^https?:\/\/github\.com\//i, "").replace(/\.git$/, "").replace(/\/$/, "");
@@ -44,11 +107,12 @@ async function analyze(repo, since) {
   show($("error"), false);
   show($("results"), false);
   show($("checker"), false);
+  show($("cards"), false);
   $("verdict").replaceChildren();
   button.disabled = true;
   $("status").textContent = "Reading the repo from GitHub...";
   try {
-    const facts = await collectFacts({ repo, since: since || undefined, maxCommits: MAX_COMMITS });
+    const facts = await collectFacts({ repo, since: since || undefined, maxCommits: MAX_COMMITS, tz: $("tz").value.trim() || undefined });
     const summary = summarize(facts);
     const angle = pickAngle(facts);
     current = { facts, summary };
@@ -62,7 +126,9 @@ async function analyze(repo, since) {
       warn.textContent = `Only the newest ${facts.commits.length} commits were read (${facts.omittedCommits} older ones skipped), so these counts are partial. Pick a later start date for a full count.`;
     }
     show(warn, facts.truncated);
+    renderCards(facts, summary, angle);
     show($("results"), true);
+    show($("cards"), true);
     show($("checker"), true);
     $("status").textContent = facts.commits.length ? "" : "No commits in that window.";
   } catch (err) {
