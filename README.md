@@ -2,7 +2,7 @@
 
 Turns a GitHub repo's recent work into a build-in-public post you can trust.
 
-Steps done so far: 1 (facts extractor) and 2 (angle picker). Six in all.
+Steps done so far: 1 (facts extractor), 2 (angle picker) and the checking part of 4 and 5. Six in all.
 
 **Step 1, the facts extractor.** It reads a repo's commits, merged
 pull requests and releases for a time window, then works out the numbers
@@ -20,6 +20,23 @@ feature), then picks the angle: Bug Hunt, Cleanup or Shipped. A tag wins when it
 covers more than half the commits. With no majority, a published release means
 Shipped, and otherwise the newest commit decides. It uses keyword rules only, so
 the same facts always give the same answer.
+
+**Writing and checking a post.** There is no AI inside the tool yet.
+
+```bash
+npm run brief -- Knarf24/gesture-kiosk --since 2026-12-14     # the fact sheet and writing rules
+npm run check -- draft.txt Knarf24/gesture-kiosk --since 2026-12-14   # PASS or FAIL
+```
+
+Whoever writes the draft (a person, or Claude in a chat) works from the fact
+sheet. The checker then reads the draft and fails it if any number or date is
+not in the facts. Numbers written as words ("seven") also fail, so they cannot
+slip past. Use `--allow 3,4` for numbers that are fine but not in the facts,
+such as "Python 3".
+
+What the checker cannot catch: a wrong claim that has no number in it, such as
+"I fixed everything". Rounded numbers ("about 4,700 lines") fail on purpose.
+Dates are compared in UTC, so a late-night commit can sit on the next day.
 
 ## Why plain code first
 

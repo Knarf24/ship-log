@@ -4,10 +4,16 @@
   "description": "Turn a GitHub repo's recent commits into verified facts for a build-in-public post.",
   "type": "module",
   "license": "MIT",
-  "bin": { "ship-log-facts": "src/cli.js" },
+  "bin": {
+    "ship-log-facts": "src/cli.js"
+  },
   "scripts": {
     "test": "node --test test/*.test.js",
-    "facts": "node src/cli.js"
+    "facts": "node src/cli.js",
+    "brief": "node src/brief-cli.js",
+    "check": "node src/check-cli.js"
   },
-  "engines": { "node": ">=20" }
+  "engines": {
+    "node": ">=20"
+  }
 }
