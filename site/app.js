@@ -130,7 +130,7 @@ async function analyze(repo, since) {
     show($("results"), true);
     show($("cards"), true);
     show($("checker"), true);
-    $("status").textContent = facts.commits.length ? "" : "No commits in that window.";
+    $("status").textContent = facts.commits.length ? `Read ${facts.commits.length} ${facts.commits.length === 1 ? "commit" : "commits"}. Scroll down to pick a card or check a draft.` : "No commits in that window.";
   } catch (err) {
     current = null;
     $("status").textContent = "";

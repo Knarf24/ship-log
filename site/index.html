@@ -4,29 +4,34 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Ship Log</title>
-  <meta name="description" content="Turn a GitHub repo's recent commits into verified facts, then check a build-in-public post against them.">
+  <meta name="description" content="Turn a public GitHub repo into share-ready cards, and check that your build-in-public post only uses real numbers.">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <main>
     <header>
       <h1>Ship Log</h1>
-      <p class="lead">Turn a repo's recent commits into facts you can trust, then check that a build-in-public post only uses numbers and dates from them.</p>
+      <p class="lead">Turn a public GitHub repo into share-ready cards, and check that your build-in-public post only uses real numbers.</p>
+      <ol class="steps">
+        <li>Enter a repo and read it.</li>
+        <li>Download a card you like.</li>
+        <li>Paste your post to check its numbers.</li>
+      </ol>
     </header>
 
     <section aria-labelledby="s1">
       <h2 id="s1">1. Read a repo</h2>
       <form id="repo-form">
-        <label>Repo <input id="repo" name="repo" placeholder="Knarf24/gesture-kiosk" autocomplete="off" required></label>
-        <label>Since <input id="since" name="since" type="date"></label>
-        <label>Time zone <input id="tz" name="tz" placeholder="America/New_York" autocomplete="off"></label>
+        <label>Repo <input id="repo" name="repo" placeholder="owner/name" autocomplete="off" required><small>For example Knarf24/gesture-kiosk</small></label>
+        <label>Since (optional) <input id="since" name="since" type="date"><small>Only commits from this day on</small></label>
+        <label>Time zone (optional) <input id="tz" name="tz" placeholder="America/New_York" autocomplete="off"><small>Decides which day a commit counts for</small></label>
         <button type="submit" id="go">Read repo</button>
       </form>
       <p class="hint">Try an example:
         <button type="button" class="link" data-repo="Knarf24/gesture-kiosk" data-since="2026-12-14">gesture-kiosk, fix week</button>
         <button type="button" class="link" data-repo="Knarf24/trafficflow" data-since="">trafficflow, whole history</button>
       </p>
-      <p class="hint">Works on any public repo. It reads the newest 30 commits at most, and GitHub allows 60 anonymous requests an hour per visitor. Days and hours follow the time zone you set, which starts as your own.</p>
+      <p class="hint">Works on any public repo. It reads the newest 30 commits at most. GitHub allows 60 anonymous requests an hour per visitor, so if you see a rate limit message, wait a little and try again.</p>
       <p id="status" role="status" aria-live="polite"></p>
       <p id="error" role="alert" hidden></p>
     </section>
@@ -44,7 +49,7 @@
 
     <section id="cards" hidden aria-labelledby="s3">
       <h2 id="s3">3. Pick a card</h2>
-      <p class="hint">Eight formats of the same repo, built from the facts above. Download the one you like and post it.</p>
+      <p class="hint">Eight formats of the same repo, all built from the numbers above. Choose one, press Download PNG, then post the image.</p>
       <div id="card-grid"></div>
     </section>
 
