@@ -5,7 +5,7 @@ import { makeClient } from "./github.js";
 
 const firstLine = (s = "") => s.split("\n")[0].trim();
 
-export async function collectFacts({ repo, since, until, client = makeClient() }) {
+export async function collectFacts({ repo, since, until, maxCommits, client = makeClient() }) {
   if (!/^[\w.-]+\/[\w.-]+$/.test(repo)) throw new Error(`Expected "owner/name", got "${repo}"`);
   const win = new URLSearchParams();
   if (since) win.set("since", new Date(since).toISOString());
@@ -16,7 +16,10 @@ export async function collectFacts({ repo, since, until, client = makeClient() }
   const list = await client.getAll(`/repos/${repo}/commits${q}`);
 
   // Merge commits carry no changes of their own, so they are left out of the facts.
-  const singles = list.filter((c) => (c.parents ?? []).length <= 1);
+  const allSingles = list.filter((c) => (c.parents ?? []).length <= 1);
+  // The list is newest first. A cap keeps the newest commits and says so in the result.
+  const singles = maxCommits ? allSingles.slice(0, maxCommits) : allSingles;
+  const truncated = singles.length < allSingles.length;
   const commits = [];
   for (const c of singles) {
     const d = await client.get(`/repos/${repo}/commits/${c.sha}`);
@@ -54,6 +57,8 @@ export async function collectFacts({ repo, since, until, client = makeClient() }
       url: info.html_url,
     },
     window: { since: since ?? null, until: until ?? null },
+    truncated,
+    omittedCommits: allSingles.length - singles.length,
     commits,
     pullRequests,
     releases,

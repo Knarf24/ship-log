@@ -1,0 +1,53 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync, existsSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { collectFacts } from "../src/facts.js";
+import { buildBrief } from "../src/brief.js";
+import { summarize } from "../src/summary.js";
+import { pickAngle } from "../src/angle.js";
+
+const MODULES = ["github", "facts", "summary", "angle", "brief", "check"];
+
+test("modules the browser page uses never touch Node-only features", () => {
+  for (const m of MODULES) {
+    const text = readFileSync(`src/${m}.js`, "utf8");
+    assert.doesNotMatch(text, /from\s+["']node:/, `${m}.js imports a Node module`);
+    assert.doesNotMatch(text, /require\(/, `${m}.js uses require`);
+    // process may only be reached through globalThis, so a browser does not crash on it
+    assert.doesNotMatch(text.replace(/globalThis\.process/g, ""), /\bprocess\./, `${m}.js reads process directly`);
+  }
+});
+
+test("the page imports only modules the build copies", () => {
+  const app = readFileSync("site/app.js", "utf8");
+  for (const [, name] of app.matchAll(/from "\.\/src\/(\w+)\.js"/g)) assert.ok(MODULES.includes(name), `${name} is not copied by the build`);
+});
+
+test("the site build writes the page and every shared module", () => {
+  execFileSync("node", ["scripts/build-site.mjs"], { stdio: "pipe" });
+  for (const f of ["index.html", "app.js", "style.css", ...MODULES.map((m) => `src/${m}.js`)]) {
+    assert.ok(existsSync(`_site/${f}`), `_site/${f} is missing`);
+  }
+});
+
+test("the commit cap keeps the newest commits and says so", async () => {
+  const list = ["c5", "c4", "c3", "c2", "c1"].map((sha) => ({ sha, parents: [{}] }));
+  const client = {
+    async get(path) {
+      if (path === "/repos/o/r") return { full_name: "o/r", description: "d", language: "JS", html_url: "u" };
+      const sha = path.split("/").pop();
+      return { sha, commit: { message: sha, author: { date: `2026-12-0${sha[1]}T00:00:00Z` } }, stats: { additions: 1, deletions: 0 }, files: [{ filename: "a" }] };
+    },
+    async getAll(path) {
+      return path.includes("/commits") ? list : [];
+    },
+  };
+  const f = await collectFacts({ repo: "o/r", maxCommits: 2, client });
+  assert.deepEqual(f.commits.map((c) => c.sha), ["c4", "c5"]);
+  assert.equal(f.truncated, true);
+  assert.equal(f.omittedCommits, 3);
+  assert.match(buildBrief(f, summarize(f), pickAngle(f)), /only the newest 2 commits were read \(3 older ones skipped\)/);
+  const all = await collectFacts({ repo: "o/r", client });
+  assert.equal(all.truncated, false);
+});

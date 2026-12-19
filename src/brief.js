@@ -9,6 +9,7 @@ export function buildBrief(facts, summary, angle) {
   lines.push(`Project: ${facts.repo.fullName}${facts.repo.description ? ` (${facts.repo.description})` : ""}`);
   lines.push(`Window: ${facts.window.since ?? "start"} to ${facts.window.until ?? "now"}`);
   lines.push(`Angle: ${angle.angle} (${angle.reason})`);
+  if (facts.truncated) lines.push(`Note: only the newest ${facts.commits.length} commits were read (${facts.omittedCommits} older ones skipped), so the counts below are partial.`);
   lines.push("");
   lines.push("Numbers you may use:");
   lines.push(`- commits: ${s.commitCount}`);

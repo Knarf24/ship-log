@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ship Log</title>
+  <meta name="description" content="Turn a GitHub repo's recent commits into verified facts, then check a build-in-public post against them.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Ship Log</h1>
+      <p class="lead">Turn a repo's recent commits into facts you can trust, then check that a build-in-public post only uses numbers and dates from them.</p>
+    </header>
+
+    <section aria-labelledby="s1">
+      <h2 id="s1">1. Read a repo</h2>
+      <form id="repo-form">
+        <label>Repo <input id="repo" name="repo" placeholder="Knarf24/gesture-kiosk" autocomplete="off" required></label>
+        <label>Since <input id="since" name="since" type="date"></label>
+        <button type="submit" id="go">Read repo</button>
+      </form>
+      <p class="hint">Try an example:
+        <button type="button" class="link" data-repo="Knarf24/gesture-kiosk" data-since="2026-12-14">gesture-kiosk, fix week</button>
+        <button type="button" class="link" data-repo="Knarf24/trafficflow" data-since="">trafficflow, whole history</button>
+      </p>
+      <p class="hint">Works on any public repo. It reads the newest 30 commits at most, and GitHub allows 60 anonymous requests an hour per visitor.</p>
+      <p id="status" role="status" aria-live="polite"></p>
+      <p id="error" role="alert" hidden></p>
+    </section>
+
+    <section id="results" hidden aria-labelledby="s2">
+      <h2 id="s2">2. What the commits say</h2>
+      <p id="warning" class="warn" hidden></p>
+      <p class="angle-line">Angle: <strong id="angle"></strong> <span id="angle-why"></span></p>
+      <dl id="numbers"></dl>
+      <details>
+        <summary>Fact sheet and writing rules</summary>
+        <pre id="brief"></pre>
+      </details>
+    </section>
+
+    <section id="checker" hidden aria-labelledby="s3">
+      <h2 id="s3">3. Check a draft</h2>
+      <p class="hint">Write the post anywhere, including in Claude, and paste it here. It passes only if every number and date appears in the facts above.</p>
+      <label class="block">Draft post <textarea id="draft" rows="8" placeholder="Paste your draft here"></textarea></label>
+      <button type="button" id="check">Check draft</button>
+      <div id="verdict" role="status" aria-live="polite"></div>
+    </section>
+
+    <footer>
+      <p>Spelled-out numbers such as "seven" fail on purpose, so they cannot slip past. A wrong claim with no number in it is not caught. <a href="https://github.com/Knarf24/ship-log">Code on GitHub</a>.</p>
+    </footer>
+  </main>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

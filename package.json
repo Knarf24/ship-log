@@ -11,7 +11,8 @@
     "test": "node --test test/*.test.js",
     "facts": "node src/cli.js",
     "brief": "node src/brief-cli.js",
-    "check": "node src/check-cli.js"
+    "check": "node src/check-cli.js",
+    "build:site": "node scripts/build-site.mjs"
   },
   "engines": {
     "node": ">=20"

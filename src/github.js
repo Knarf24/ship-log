@@ -4,7 +4,7 @@
 const API = "https://api.github.com";
 
 export function makeClient({
-  token = process.env.GITHUB_TOKEN,
+  token = globalThis.process?.env?.GITHUB_TOKEN,
   fetchImpl = fetch,
   sleep = (ms) => new Promise((r) => setTimeout(r, ms)),
 } = {}) {
@@ -21,6 +21,11 @@ export function makeClient({
     for (let attempt = 1; attempt <= 5; attempt++) {
       res = await fetchImpl(`${API}${path}`, { headers });
       if (res.ok) return res.json();
+      if (res.headers?.get?.("x-ratelimit-remaining") === "0") {
+        const reset = Number(res.headers.get("x-ratelimit-reset"));
+        const when = reset ? new Date(reset * 1000).toLocaleTimeString() : "later";
+        throw new Error(`GitHub rate limit reached. It resets around ${when}. Anonymous visitors get 60 requests an hour.`);
+      }
       const retryable = res.status === 403 || res.status === 429 || res.status >= 500;
       if (!retryable || attempt === 5) break;
       await sleep(2000 * attempt);
