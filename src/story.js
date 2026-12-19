@@ -33,6 +33,28 @@ export function dailyBuckets(facts) {
   return { buckets: out, filled: true };
 }
 
+// Every calendar day from the first commit to the last, zeros included.
+// Windows longer than a year keep only the most recent year.
+export function allDays(facts, cap = 371) {
+  const by = new Map();
+  for (const c of facts.commits) {
+    const date = localParts(c.date, facts.tz).date;
+    by.set(date, (by.get(date) ?? 0) + 1);
+  }
+  const dates = [...by.keys()].sort();
+  if (dates.length === 0) return { days: [], trimmed: false };
+  const end = toMs(dates.at(-1));
+  let start = toMs(dates[0]);
+  const trimmed = (end - start) / DAY + 1 > cap;
+  if (trimmed) start = end - (cap - 1) * DAY;
+  const days = [];
+  for (let ms = start; ms <= end; ms += DAY) {
+    const date = fromMs(ms);
+    days.push({ date, commits: by.get(date) ?? 0 });
+  }
+  return { days, trimmed };
+}
+
 export function biggestCommits(facts, n = 5) {
   return facts.commits
     .map((c) => ({ ...c, lines: commitLines(c), localDate: localParts(c.date, facts.tz).date }))

@@ -40,18 +40,21 @@ What the checker cannot catch: a wrong claim that has no number in it, such as
 "I fixed everything". Rounded numbers ("about 4,700 lines") fail on purpose.
 Dates are compared in UTC unless you pass `--tz`, so a late-night commit can sit on the next day.
 
-**The story cards.** Seven cards from the same checked facts, each with its own
-layout, in a paper "ship's log" style: a cover, a commits-per-day chart, the
-biggest changes, where the work went, the story as a timeline, a developer type,
-and a 1200x630 summary for link previews. The developer type comes from rules
-(Night Owl, Burst Coder, Steady Builder, Bug Hunter, Tidier or Shipper) and shows
-the numbers that decided it. A test runs every number and date the cards compute
-through the post checker, so a card can never show something the post could not.
+**The cards.** Eight formats of the same repo, so you can pick the one you like
+and post it: a terminal window (the FRANK.OS look), a tape sleeve, a holo trading
+card, an arcade high score, a boarding pass, a receipt, a magazine cover and a
+heatmap poster. All are 1080x1350. A wide 1200x630 summary is made too, for link
+previews. Every number comes from the repo's commits, and the developer type comes
+from rules (Night Owl, Burst Coder, Steady Builder, Bug Hunter, Tidier or Shipper)
+that show the numbers behind them. A test runs the text of every card through the
+post checker, so a card can never show a number that is not in your data. Cards
+have no photo and no made-up score or language stats, because one repo cannot
+show those.
 
 ```bash
 npm install playwright && npx playwright install chromium            # once
-npm run card -- Knarf24/gesture-kiosk --tz America/New_York          # writes out/gesture-kiosk/*.png
-npm run card -- Knarf24/gesture-kiosk --only cover,rhythm            # just some cards
+npm run card -- Knarf24/gesture-kiosk --tz America/New_York          # writes out/gesture-kiosk/terminal.png, receipt.png, ...
+npm run card -- Knarf24/gesture-kiosk --only terminal,receipt        # just some formats
 ```
 
 Set `CHROME_PATH` to use a browser you already have. `--tz` makes days and hours

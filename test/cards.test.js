@@ -26,12 +26,12 @@ const summary = summarize(facts);
 const model = storyModel(facts, summary, pickAngle(facts));
 const cards = buildCards(model);
 
-test("there are seven cards with their own sizes", () => {
-  assert.equal(cards.length, 7);
-  assert.deepEqual(cards.map((c) => c.id), ["cover", "rhythm", "biggest", "files", "story", "type", "summary"]);
+test("there are eight formats and a wide summary, each with its own size", () => {
+  assert.deepEqual(cards.map((c) => c.id), ["terminal", "tape", "holo", "arcade", "boarding", "receipt", "magazine", "heatmap", "summary"]);
   for (const c of cards) assert.match(c.html, new RegExp(`--w:${c.w}px;--h:${c.h}px`));
   assert.equal(cards.at(-1).w, 1200);
-  assert.equal(cards[0].h, 1350);
+  for (const c of cards.slice(0, 8)) assert.equal(c.h, 1350);
+  assert.equal(new Set(cards.map((c) => c.file)).size, cards.length);
 });
 
 test("every number and date a card computes passes the post checker", () => {
@@ -44,27 +44,45 @@ test("every number and date a card computes passes the post checker", () => {
 test("copied-in text is escaped, and kept out of the number check", () => {
   const evil = { ...facts, repo: { ...facts.repo, fullName: 'x/<img src=x onerror="alert(1)">' } };
   const m = storyModel(evil, summarize(evil), pickAngle(evil));
-  for (const c of buildCards(m)) {
-    assert.doesNotMatch(c.html, /<img src=x/);
-  }
-  assert.doesNotMatch(visibleText(cards[4].html), /step 1|#1/);
+  for (const c of buildCards(m)) assert.doesNotMatch(c.html, /<img src=x/);
+  const text = cards.map((c) => visibleText(c.html)).join(" ");
+  assert.doesNotMatch(text, /step 1|#1/);
 });
 
-test("the biggest-changes card puts the largest commit first", () => {
-  const html = cards[2].html;
-  assert.ok(html.indexOf("architecture diagram") < html.indexOf("Touchless"));
+test("the magazine cover story is the biggest commit", () => {
+  const html = cards.find((c) => c.id === "magazine").html;
+  assert.match(html, /architecture diagram/);
+  assert.match(html, /2,442 lines changed/);
 });
 
-test("a long project name gets a smaller type size on the cover", () => {
+test("the receipt total is lines added plus removed", () => {
+  const text = visibleText(cards.find((c) => c.id === "receipt").html);
+  assert.match(text, /TOTAL\s+4,717/);
+});
+
+test("a long project name gets a smaller type size on the terminal card", () => {
   const size = (name) => {
     const m = storyModel({ ...facts, repo: { ...facts.repo, fullName: `o/${name}` } }, summary, pickAngle(facts));
-    return Number(buildCards(m)[0].html.match(/font-size:(\d+)px;margin:10px 0 44px/)[1]);
+    return Number(buildCards(m)[0].html.match(/<div style="font-size:(\d+)px;font-weight:800;letter-spacing:-\.03em;color:#f0f4f8/)[1]);
   };
   assert.ok(size("a-very-long-project-name-that-keeps-going") < size("short"));
 });
 
-test("a window with no commits still builds every card", () => {
-  const empty = { ...facts, commits: [] };
-  const m = storyModel(empty, summarize(empty), pickAngle(empty));
-  assert.equal(buildCards(m).length, CARDS.length);
+test("a single commit and a window with no commits still build every card", () => {
+  for (const commits of [facts.commits.slice(0, 1), []]) {
+    const f = { ...facts, commits };
+    const m = storyModel(f, summarize(f), pickAngle(f));
+    const built = buildCards(m);
+    assert.equal(built.length, CARDS.length);
+    for (const c of built) assert.deepEqual(checkDraft(visibleText(c.html), f, summarize(f)).problems, [], `${c.id} with ${commits.length} commits`);
+  }
+});
+
+test("a window longer than a year keeps the heatmap to the latest year without printing a count", () => {
+  const long = { ...facts, commits: [commit("z", "2024-01-05T10:00:00Z", "old", 1, 0, ["a"]), ...facts.commits] };
+  const s2 = summarize(long);
+  const m = storyModel(long, s2, pickAngle(long));
+  const html = buildCards(m).find((c) => c.id === "heatmap").html;
+  assert.match(html, /Most recent year shown/);
+  assert.deepEqual(checkDraft(visibleText(html), long, s2).problems, []);
 });
