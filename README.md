@@ -4,7 +4,7 @@ Turns a GitHub repo's recent work into a build-in-public post you can trust.
 
 **Live demo:** https://knarf24.github.io/ship-log/ . Read a public repo, see the angle and the numbers, then paste a draft to check it. It runs in your browser with the same code as the command line, so it needs no key and no server. GitHub allows 60 anonymous requests an hour per visitor, and the page reads the newest 30 commits at most.
 
-Steps done so far: 1 (facts extractor), 2 (angle picker) and the checking part of 4 and 5. Six in all.
+Steps done so far: 1 (facts extractor), 2 (angle picker), the checking part of 4 and 5, and 6 (image card). Six in all.
 
 **Step 1, the facts extractor.** It reads a repo's commits, merged
 pull requests and releases for a time window, then works out the numbers
@@ -39,6 +39,19 @@ such as "Python 3".
 What the checker cannot catch: a wrong claim that has no number in it, such as
 "I fixed everything". Rounded numbers ("about 4,700 lines") fail on purpose.
 Dates are compared in UTC, so a late-night commit can sit on the next day.
+
+**The image card.** A 1200x630 PNG for sharing with the post: project name, the
+angle, the date range and four numbers (commits, active days, lines added and
+removed). Its numbers come from the same summary the checker uses, and a test
+runs them through the checker.
+
+```bash
+npm install playwright && npx playwright install chromium   # once
+npm run card -- Knarf24/gesture-kiosk --since 2026-12-14     # writes out/gesture-kiosk.png
+```
+
+Set `CHROME_PATH` to use a browser you already have. Long project names wrap and
+shrink to stay inside the card.
 
 The demo page is built from `site/` plus the shared modules in `src/` by
 `npm run build:site`, and published by the "Deploy live demo" workflow. Tests

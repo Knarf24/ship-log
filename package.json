@@ -12,7 +12,8 @@
     "facts": "node src/cli.js",
     "brief": "node src/brief-cli.js",
     "check": "node src/check-cli.js",
-    "build:site": "node scripts/build-site.mjs"
+    "build:site": "node scripts/build-site.mjs",
+    "card": "node src/card-cli.js"
   },
   "engines": {
     "node": ">=20"
