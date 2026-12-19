@@ -10,11 +10,11 @@ const opt = (name) => {
   return i >= 0 ? rest[i + 1] : undefined;
 };
 if (!repo) {
-  console.error("Usage: npm run brief -- owner/name [--since 2026-12-14] [--until 2026-12-18]");
+  console.error("Usage: npm run brief -- owner/name [--since 2026-12-14] [--until 2026-12-18] [--tz America/New_York]");
   process.exit(1);
 }
 try {
-  const facts = await collectFacts({ repo, since: opt("since"), until: opt("until") });
+  const facts = await collectFacts({ repo, since: opt("since"), until: opt("until"), tz: opt("tz") });
   console.log(buildBrief(facts, summarize(facts), pickAngle(facts)));
 } catch (err) {
   console.error(err.message);

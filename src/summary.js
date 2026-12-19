@@ -1,9 +1,11 @@
 // Pure arithmetic over the facts. No network, no AI.
 // Every number the drafting step is allowed to use comes from here.
 
+import { localParts } from "./time.js";
+
 export function summarize(facts) {
   const { commits, pullRequests, releases } = facts;
-  const days = new Set(commits.map((c) => c.date.slice(0, 10))); // UTC dates
+  const days = new Set(commits.map((c) => localParts(c.date, facts.tz).date)); // UTC unless facts.tz is set
   const perFile = new Map();
   for (const c of commits) {
     for (const f of new Set(c.files)) perFile.set(f, (perFile.get(f) ?? 0) + 1);

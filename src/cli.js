@@ -10,12 +10,12 @@ const opt = (name) => {
 };
 
 if (!repo) {
-  console.error("Usage: ship-log-facts owner/name [--since 2026-12-01] [--until 2026-12-18]");
+  console.error("Usage: ship-log-facts owner/name [--since 2026-12-01] [--until 2026-12-18] [--tz America/New_York]");
   process.exit(1);
 }
 
 try {
-  const facts = await collectFacts({ repo, since: opt("since"), until: opt("until") });
+  const facts = await collectFacts({ repo, since: opt("since"), until: opt("until"), tz: opt("tz") });
   console.log(JSON.stringify({ facts, summary: summarize(facts), angle: pickAngle(facts) }, null, 2));
 } catch (err) {
   console.error(err.message);

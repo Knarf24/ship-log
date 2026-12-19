@@ -2,10 +2,12 @@
 // Nothing here is interpreted. Interpretation lives in summary.js.
 
 import { makeClient } from "./github.js";
+import { validTz } from "./time.js";
 
 const firstLine = (s = "") => s.split("\n")[0].trim();
 
-export async function collectFacts({ repo, since, until, maxCommits, client = makeClient() }) {
+export async function collectFacts({ repo, since, until, maxCommits, tz, client = makeClient() }) {
+  if (tz && !validTz(tz)) throw new Error(`Unknown time zone "${tz}". Use a name like America/New_York.`);
   if (!/^[\w.-]+\/[\w.-]+$/.test(repo)) throw new Error(`Expected "owner/name", got "${repo}"`);
   const win = new URLSearchParams();
   if (since) win.set("since", new Date(since).toISOString());
@@ -57,6 +59,7 @@ export async function collectFacts({ repo, since, until, maxCommits, client = ma
       url: info.html_url,
     },
     window: { since: since ?? null, until: until ?? null },
+    tz: tz ?? null,
     truncated,
     omittedCommits: allSingles.length - singles.length,
     commits,

@@ -2,7 +2,7 @@
 // modules the command line uses, so the demo can never drift from the real code.
 import { cpSync, mkdirSync, rmSync } from "node:fs";
 
-export const BROWSER_MODULES = ["github", "facts", "summary", "angle", "brief", "check"];
+export const BROWSER_MODULES = ["github", "facts", "summary", "angle", "brief", "check", "time", "story"];
 
 rmSync("_site", { recursive: true, force: true });
 mkdirSync("_site/src", { recursive: true });

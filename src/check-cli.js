@@ -10,11 +10,11 @@ const opt = (name) => {
   return i >= 0 ? rest[i + 1] : undefined;
 };
 if (!file || !repo) {
-  console.error("Usage: npm run check -- draft.txt owner/name [--since 2026-12-14] [--until 2026-12-18] [--allow 3,4]");
+  console.error("Usage: npm run check -- draft.txt owner/name [--since 2026-12-14] [--until 2026-12-18] [--tz America/New_York] [--allow 3,4]");
   process.exit(1);
 }
 try {
-  const facts = await collectFacts({ repo, since: opt("since"), until: opt("until") });
+  const facts = await collectFacts({ repo, since: opt("since"), until: opt("until"), tz: opt("tz") });
   const allow = (opt("allow") ?? "").split(",").filter(Boolean);
   const result = checkDraft(readFileSync(file, "utf8"), facts, summarize(facts), { allow });
   if (result.ok) {

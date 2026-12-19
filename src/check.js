@@ -1,4 +1,7 @@
 // Checks a draft post against the facts. Plain code, no AI.
+import { localDate } from "./time.js";
+import { derivedNumbers } from "./story.js";
+
 // A draft passes only if every number and date in it can be found in the facts.
 
 const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
@@ -27,6 +30,7 @@ export function allowedNumbers(facts, summary) {
     add(c.deletions);
     add(c.files.length);
   }
+  for (const x of derivedNumbers(facts)) add(x);
   for (const p of facts.pullRequests) add(p.number);
   for (const r of facts.releases) for (const m of r.tag.match(NUMBER) ?? []) add(num(m));
   return set;
@@ -35,7 +39,7 @@ export function allowedNumbers(facts, summary) {
 // Every calendar date in the facts, as "YYYY-MM-DD" (UTC).
 export function allowedDates(facts) {
   const dates = new Set();
-  const add = (iso) => iso && dates.add(iso.slice(0, 10));
+  const add = (iso) => iso && dates.add(localDate(iso, facts.tz));
   for (const c of facts.commits) add(c.date);
   for (const p of facts.pullRequests) add(p.mergedAt);
   for (const r of facts.releases) add(r.publishedAt);

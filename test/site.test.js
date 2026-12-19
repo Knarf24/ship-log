@@ -7,7 +7,7 @@ import { buildBrief } from "../src/brief.js";
 import { summarize } from "../src/summary.js";
 import { pickAngle } from "../src/angle.js";
 
-const MODULES = ["github", "facts", "summary", "angle", "brief", "check"];
+const MODULES = ["github", "facts", "summary", "angle", "brief", "check", "time", "story"];
 
 test("modules the browser page uses never touch Node-only features", () => {
   for (const m of MODULES) {
