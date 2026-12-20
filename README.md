@@ -72,6 +72,16 @@ in an SVG image, so nothing is uploaded anywhere. The fonts (Anton, Inter and
 Geist Mono, all under the SIL Open Font License) are bundled in `site/fonts`, so a
 card looks the same on every computer. The command line embeds the same files.
 
+## How it fits together
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/architecture/architecture-dark.svg">
+  <img src="docs/architecture/architecture-light.svg" alt="Architecture diagram of Ship Log: the GitHub REST API gives commits, pull requests and releases to facts.js; the summary and angle rules turn them into numbers and an angle, which feed the fact sheet, the checker and the cards; a draft written anywhere from the fact sheet goes to the checker for PASS or FAIL; the demo page and the command line run the same code, and GitHub Pages serves the page." width="640">
+</picture>
+
+`facts.js` reads the repo once, and everything after it is plain code that the demo page and the command line share. The checker and the cards both use the same numbers, so a post and its image can only show what is in the commits.
+Every box is linked to the code it describes in the [interactive version](https://frank-ncube-portfolio.vercel.app/architecture/ship-log.html).
+
 ## Why plain code first
 
 Later steps will have Claude draft the post from these facts only, then check
