@@ -4,7 +4,7 @@ Turns a GitHub repo's recent work into a build-in-public post you can trust.
 
 **Live demo:** https://knarf24.github.io/ship-log/ . Read a public repo, see the angle and the numbers, then paste a draft to check it. It runs in your browser with the same code as the command line, so it needs no key and no server. GitHub allows 60 anonymous requests an hour per visitor, and the page reads the newest 30 commits at most.
 
-Steps done so far: 1 (facts extractor), 2 (angle picker), the checking part of 4 and 5, and 6 (story cards). Six in all.
+The plan has six steps. Done so far: step 1 (facts extractor), step 2 (angle picker), step 6 (story cards), and the checking half of steps 4 and 5 (fact sheet and draft checker). Still to come: step 3 and the writing half of steps 4 and 5.
 
 **Step 1, the facts extractor.** It reads a repo's commits, merged
 pull requests and releases for a time window, then works out the numbers
@@ -87,5 +87,5 @@ npm test
 - Uses the GitHub REST API, not GraphQL. Some environments block GraphQL, and
   REST gives the same facts here.
 - Merge commits are skipped. They carry no changes of their own.
-- "Active days" counts distinct UTC dates, so a late-night commit can land on
-  the next day.
+- "Active days" counts distinct UTC dates unless you pass `--tz`, so a late-night
+  commit can land on the next day. The demo page fills in your own time zone.
