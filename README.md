@@ -66,8 +66,12 @@ The demo page is built from `site/` plus the shared modules in `src/` by
 `npm run build:site`, and published by the "Deploy live demo" workflow. Tests
 guard against those modules using anything a browser does not have.
 
-After a repo is read, the page shows all the card formats as previews with a
-Download PNG button on each. The PNG is drawn in the browser by wrapping the card
+The page opens with a saved read of this repo (`site/examples/ship-log.json`, taken
+Dec 20, 2026 and labelled as saved), so it is never empty and costs no GitHub requests.
+A checklist ticks off each step. Tap a day in the commits-per-day chart to filter the
+commit list. Pick a card format from the thumbnails to see it large, then press
+Download PNG. The draft checker marks each number green (in the facts) or red (not in
+the facts) as you type, and "Start from the facts" fills in a draft that passes. The PNG is drawn in the browser by wrapping the card
 in an SVG image, so nothing is uploaded anywhere. The fonts (Anton, Inter and
 Geist Mono, all under the SIL Open Font License) are bundled in `site/fonts`, so a
 card looks the same on every computer. The command line embeds the same files.
