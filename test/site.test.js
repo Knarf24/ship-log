@@ -60,3 +60,19 @@ test("every font the cards name is bundled, and the CLI and page use the same li
   const page = readFileSync("src/formats.js", "utf8");
   for (const f of FONTS) assert.ok(page.includes(f.family), `${f.family} is not used by any card`);
 });
+
+test("every element the page script looks up exists in the page", () => {
+  const app = readFileSync("site/app.js", "utf8");
+  const html = readFileSync("site/index.html", "utf8");
+  const ids = new Set([...app.matchAll(/\$\("([\w-]+)"\)/g)].map((m) => m[1]));
+  for (const id of ids) assert.match(html, new RegExp(`id="${id}"`), `#${id} is missing from index.html`);
+  for (let n = 1; n <= 4; n++) assert.match(html, new RegExp(`data-step="${n}"`), `step ${n} is missing`);
+});
+
+test("the saved example is a real read of this repo and the build ships it", () => {
+  execFileSync("node", ["scripts/build-site.mjs"], { stdio: "pipe" });
+  const saved = JSON.parse(readFileSync("_site/examples/ship-log.json", "utf8"));
+  assert.equal(saved.facts.repo.fullName, "Knarf24/ship-log");
+  assert.deepEqual(summarize(saved.facts), saved.summary);
+  assert.deepEqual(pickAngle(saved.facts), saved.angle);
+});

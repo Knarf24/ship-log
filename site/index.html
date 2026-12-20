@@ -7,64 +7,112 @@
   <meta name="description" content="Turn a public GitHub repo into share-ready cards, and check that your build-in-public post only uses real numbers.">
   <link rel="stylesheet" href="style.css">
 </head>
-<body>
-  <main>
-    <header>
-      <h1>Ship Log</h1>
-      <p class="lead">Turn a public GitHub repo into share-ready cards, and check that your build-in-public post only uses real numbers.</p>
-      <ol class="steps">
-        <li>Enter a repo and read it.</li>
-        <li>Download a card you like.</li>
-        <li>Paste your post to check its numbers.</li>
-      </ol>
-    </header>
+<body data-state="empty">
+<div class="shell">
+  <aside class="side">
+    <a class="brand" href="#top"><span class="logo" aria-hidden="true">▲</span> Ship Log</a>
+    <p class="side-label">Launch checklist</p>
+    <ol class="mission">
+      <li data-step="1"><a href="#top"><span class="tick"></span><span><b>Read a repo</b><small>Any public GitHub repo</small></span></a></li>
+      <li data-step="2"><a href="#results"><span class="tick"></span><span><b>See the facts</b><small>Real numbers only</small></span></a></li>
+      <li data-step="3"><a href="#cards"><span class="tick"></span><span><b>Download a card</b><small>8 formats + link preview</small></span></a></li>
+      <li data-step="4"><a href="#checker"><span class="tick"></span><span><b>Check your post</b><small>Every number must pass</small></span></a></li>
+    </ol>
+    <a class="side-foot" href="https://github.com/Knarf24/ship-log">Code on GitHub ↗</a>
+  </aside>
 
-    <section aria-labelledby="s1">
-      <h2 id="s1">1. Read a repo</h2>
-      <form id="repo-form">
-        <label>Repo <input id="repo" name="repo" placeholder="owner/name" autocomplete="off" required><small>For example Knarf24/gesture-kiosk</small></label>
-        <label>Since (optional) <input id="since" name="since" type="date"><small>Only commits from this day on</small></label>
-        <label>Time zone (optional) <input id="tz" name="tz" placeholder="America/New_York" autocomplete="off"><small>Decides which day a commit counts for</small></label>
-        <button type="submit" id="go">Read repo</button>
+  <main id="top">
+    <section class="hero" aria-labelledby="h1">
+      <p class="tag">Build in public, without the made-up numbers</p>
+      <h1 id="h1">Ship it. Post it.<br><span class="hl">Prove it.</span></h1>
+      <p class="lead">Turn a public GitHub repo into share-ready cards, and check that your build-in-public post only uses real numbers.</p>
+      <form id="repo-form" class="launch">
+        <div class="bigbar">
+          <span class="gh" aria-hidden="true">github.com/</span>
+          <label class="sr" for="repo">Repo</label>
+          <input id="repo" name="repo" placeholder="owner/name" autocomplete="off" required>
+          <button type="submit" id="go" class="go">Read repo →</button>
+        </div>
+        <details class="more">
+          <summary>Options: start date, time zone</summary>
+          <div class="opts">
+            <label>Since <input id="since" name="since" type="date"></label>
+            <label>Time zone <input id="tz" name="tz" placeholder="America/New_York" autocomplete="off"></label>
+          </div>
+        </details>
       </form>
-      <p class="hint">Try an example:
-        <button type="button" class="link" data-repo="Knarf24/gesture-kiosk" data-since="2026-12-14">gesture-kiosk, fix week</button>
-        <button type="button" class="link" data-repo="Knarf24/trafficflow" data-since="">trafficflow, whole history</button>
+      <p class="chips"><span>Try one:</span>
+        <button type="button" class="chip" data-repo="Knarf24/gesture-kiosk" data-since="2026-12-14">gesture-kiosk · fix week</button>
+        <button type="button" class="chip" data-repo="Knarf24/trafficflow" data-since="">trafficflow · all history</button>
+        <button type="button" class="chip" data-example>ship-log · saved</button>
       </p>
-      <p class="hint">Works on any public repo. It reads the newest 30 commits at most. GitHub allows 60 anonymous requests an hour per visitor, so if you see a rate limit message, wait a little and try again.</p>
       <p id="status" role="status" aria-live="polite"></p>
       <p id="error" role="alert" hidden></p>
     </section>
 
-    <section id="results" hidden aria-labelledby="s2">
-      <h2 id="s2">2. What the commits say</h2>
+    <section id="results" aria-labelledby="repo-title">
+      <div class="res-head">
+        <div>
+          <p class="step-no">02 · Facts</p>
+          <h2><a id="repo-title" href="#">…</a></h2>
+          <p id="repo-desc" class="muted"></p>
+        </div>
+        <div class="angle"><small>Angle</small><strong id="angle"></strong><span id="angle-why"></span></div>
+      </div>
+      <p id="example-note" class="example" hidden>👀 You're looking at a saved example (Dec 20, 2026). Type any public repo above to read it live.</p>
       <p id="warning" class="warn" hidden></p>
-      <p class="angle-line">Angle: <strong id="angle"></strong> <span id="angle-why"></span></p>
-      <dl id="numbers"></dl>
-      <details>
+      <dl id="numbers" class="tiles"></dl>
+      <div class="grid2">
+        <div class="box">
+          <h3>Commits per day <small>tap a bar to filter</small></h3>
+          <div id="timeline"></div>
+        </div>
+        <div class="box">
+          <h3>Commit feed <small id="log-filter"></small></h3>
+          <ol id="log"></ol>
+        </div>
+      </div>
+      <details class="box brief">
         <summary>Fact sheet and writing rules</summary>
+        <button type="button" id="copy-brief" class="pill">Copy fact sheet</button>
         <pre id="brief"></pre>
       </details>
     </section>
 
-    <section id="cards" hidden aria-labelledby="s3">
-      <h2 id="s3">3. Pick a card</h2>
-      <p class="hint">Eight formats of the same repo, all built from the numbers above. Choose one, press Download PNG, then post the image.</p>
-      <div id="card-grid"></div>
+    <section id="cards" aria-labelledby="s3">
+      <p class="step-no">03 · Card</p>
+      <h2 id="s3">Pick your launch card</h2>
+      <div class="studio">
+        <div id="card-stage"></div>
+        <div class="stage-bar">
+          <div><strong id="card-name"></strong><br><span id="card-size" class="muted"></span></div>
+          <button type="button" id="download" class="go">⬇ Download PNG</button>
+        </div>
+        <p id="download-note" class="muted" role="status"></p>
+        <div id="card-tabs" class="tabs" aria-label="Card formats"></div>
+      </div>
     </section>
 
-    <section id="checker" hidden aria-labelledby="s4">
-      <h2 id="s4">4. Check a draft</h2>
-      <p class="hint">Write the post anywhere, including in Claude, and paste it here. It passes only if every number and date appears in the facts above.</p>
-      <label class="block">Draft post <textarea id="draft" rows="8" placeholder="Paste your draft here"></textarea></label>
-      <button type="button" id="check">Check draft</button>
-      <div id="verdict" role="status" aria-live="polite"></div>
+    <section id="checker" aria-labelledby="s4">
+      <p class="step-no">04 · Check</p>
+      <h2 id="s4">Fact-check your post</h2>
+      <p class="muted">Write it anywhere, paste it here. Numbers light up green when they are in the facts and red when they are not.</p>
+      <div class="grid2">
+        <div class="box">
+          <label class="block" for="draft">Your draft</label>
+          <textarea id="draft" rows="7" placeholder="Paste your draft here"></textarea>
+          <div class="btns"><button type="button" id="sample-draft" class="pill">✨ Start from the facts</button><button type="button" id="check" class="go">Check draft</button></div>
+        </div>
+        <div class="box result">
+          <p class="block">Result</p>
+          <p id="marked" aria-label="Draft with numbers marked"></p>
+          <div id="verdict" role="status" aria-live="polite"></div>
+        </div>
+      </div>
     </section>
-
-    <footer>
-      <p>Spelled-out numbers such as "seven" fail on purpose, so they cannot slip past. A wrong claim with no number in it is not caught. <a href="https://github.com/Knarf24/ship-log">Code on GitHub</a>.</p>
-    </footer>
+    <footer>Spelled-out numbers such as "seven" fail on purpose, so they cannot slip past. A wrong claim with no number in it is not caught. Reads the newest 30 commits; GitHub allows 60 anonymous requests an hour.</footer>
   </main>
-  <script type="module" src="app.js"></script>
+</div>
+<script type="module" src="app.js"></script>
 </body>
 </html>

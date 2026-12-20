@@ -1,7 +1,8 @@
-Fonts used by the Ship Log cards, from the Fontsource packages on npm:
+Fonts used by Ship Log, from the Fontsource packages on npm:
 
-- Anton (`@fontsource/anton`)
-- Inter, variable (`@fontsource-variable/inter`)
-- Geist Mono, variable (`@fontsource-variable/geist-mono`)
+- Anton (`@fontsource/anton`), for the cards
+- Inter, variable (`@fontsource-variable/inter`), for the cards
+- Geist Mono, variable (`@fontsource-variable/geist-mono`), for the cards and the page
+- Space Grotesk, variable (`@fontsource-variable/space-grotesk`), for the page
 
-All three are licensed under the SIL Open Font License 1.1 (https://openfontlicense.org).
+All four are licensed under the SIL Open Font License 1.1 (https://openfontlicense.org).
