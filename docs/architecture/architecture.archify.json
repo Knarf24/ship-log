@@ -1,0 +1,276 @@
+{
+ "schema_version": 1,
+ "diagram_type": "architecture",
+ "meta": {
+  "title": "Ship Log: how it works",
+  "output": "ship-log.html",
+  "quality_profile": "showcase",
+  "locale": "en",
+  "feedback_links": false,
+  "repository": {
+   "url": "https://github.com/knarf24/ship-log",
+   "provider": "github",
+   "link_mode": "web",
+   "revision": "a3f63c7a1646b43a1b4f770467dd7f2ad58f5532"
+  }
+ },
+ "layout": {
+  "mode": "auto"
+ },
+ "components": [
+  {
+   "id": "gh",
+   "type": "external",
+   "label": "GitHub REST API",
+   "sublabel": "any public repo",
+   "explanation": "Repo info, commits with their stats, merged pull requests and releases. Retries on 403, 429 and 5xx, and stops with a clear message when the anonymous limit is reached.",
+   "sources": [
+    {
+     "path": "src/github.js",
+     "line": 6,
+     "end_line": 50,
+     "label": "makeClient"
+    }
+   ]
+  },
+  {
+   "id": "facts",
+   "type": "backend",
+   "label": "facts.js",
+   "sublabel": "raw facts, no interpretation",
+   "explanation": "Skips merge commits, keeps the newest commits when capped and says so, and keeps pull requests and releases inside the time window.",
+   "sources": [
+    {
+     "path": "src/facts.js",
+     "line": 9,
+     "end_line": 69,
+     "label": "collectFacts"
+    }
+   ]
+  },
+  {
+   "id": "rules",
+   "type": "backend",
+   "label": "Summary + angle",
+   "sublabel": "summary.js, angle.js",
+   "explanation": "Counts commits, active days, lines and files, then picks Bug Hunt, Cleanup or Shipped with keyword rules, so the same facts always give the same angle.",
+   "sources": [
+    {
+     "path": "src/summary.js",
+     "line": 6,
+     "end_line": 30,
+     "label": "summarize"
+    },
+    {
+     "path": "src/angle.js",
+     "line": 16,
+     "end_line": 41,
+     "label": "pickAngle"
+    }
+   ]
+  },
+  {
+   "id": "brief",
+   "type": "backend",
+   "label": "Fact sheet",
+   "sublabel": "brief.js",
+   "explanation": "The numbers plus writing rules, for whoever drafts the post: a person or an AI assistant.",
+   "sources": [
+    {
+     "path": "src/brief.js",
+     "line": 8,
+     "end_line": 44,
+     "label": "buildBrief"
+    }
+   ]
+  },
+  {
+   "id": "draft",
+   "type": "external",
+   "label": "Draft post",
+   "sublabel": "written anywhere"
+  },
+  {
+   "id": "check",
+   "type": "backend",
+   "label": "Checker",
+   "sublabel": "check.js",
+   "explanation": "Fails the draft if any number or date in it is not in the facts. Spelled-out numbers fail on purpose.",
+   "sources": [
+    {
+     "path": "src/check.js",
+     "line": 49,
+     "end_line": 78,
+     "label": "checkDraft"
+    }
+   ]
+  },
+  {
+   "id": "cards",
+   "type": "frontend",
+   "label": "Cards",
+   "sublabel": "8 formats + link preview",
+   "explanation": "Built from the same facts. A test runs every card's text through the checker.",
+   "sources": [
+    {
+     "path": "src/cards.js",
+     "line": 44,
+     "end_line": 92,
+     "label": "storyModel + CARDS"
+    },
+    {
+     "path": "src/formats.js",
+     "line": 254,
+     "end_line": 263,
+     "label": "FORMATS"
+    }
+   ]
+  },
+  {
+   "id": "page",
+   "type": "frontend",
+   "label": "Demo page",
+   "sublabel": "site/app.js",
+   "explanation": "Runs the same modules as the command line in the browser. Cards become PNGs in the browser, so nothing is uploaded.",
+   "sources": [
+    {
+     "path": "site/app.js",
+     "line": 105,
+     "end_line": 143,
+     "label": "analyze"
+    },
+    {
+     "path": "site/png.js",
+     "line": 3,
+     "end_line": 24,
+     "label": "cardToPng"
+    }
+   ]
+  },
+  {
+   "id": "cli",
+   "type": "backend",
+   "label": "Command line",
+   "sublabel": "facts, brief, check, card",
+   "sources": [
+    {
+     "path": "src/check-cli.js",
+     "line": 1,
+     "end_line": 30
+    },
+    {
+     "path": "src/card-cli.js",
+     "line": 30,
+     "end_line": 53
+    }
+   ]
+  },
+  {
+   "id": "site",
+   "type": "cloud",
+   "label": "GitHub Pages",
+   "sublabel": "built by Actions",
+   "sources": [
+    {
+     "path": "scripts/build-site.mjs",
+     "line": 1,
+     "end_line": 13
+    },
+    {
+     "path": ".github/workflows/pages.yml"
+    }
+   ]
+  }
+ ],
+ "boundaries": [
+  {
+   "kind": "region",
+   "label": "Plain code shared by the page and the command line",
+   "wraps": [
+    "facts",
+    "rules",
+    "brief",
+    "check",
+    "cards"
+   ]
+  }
+ ],
+ "connections": [
+  {
+   "id": "read",
+   "from": "gh",
+   "to": "facts",
+   "label": "commits, PRs, releases",
+   "variant": "emphasis"
+  },
+  {
+   "id": "count",
+   "from": "facts",
+   "to": "rules",
+   "label": "facts",
+   "variant": "emphasis"
+  },
+  {
+   "id": "sheet",
+   "from": "rules",
+   "to": "brief",
+   "label": "numbers + angle"
+  },
+  {
+   "id": "write",
+   "from": "brief",
+   "to": "draft",
+   "label": "write from",
+   "variant": "dashed"
+  },
+  {
+   "id": "test",
+   "from": "draft",
+   "to": "check",
+   "label": "PASS or FAIL",
+   "variant": "emphasis"
+  },
+  {
+   "id": "allow",
+   "from": "rules",
+   "to": "check",
+   "label": "allowed values"
+  },
+  {
+   "id": "make",
+   "from": "rules",
+   "to": "cards",
+   "label": "same numbers"
+  },
+  {
+   "id": "ui",
+   "from": "page",
+   "to": "facts",
+   "label": "runs in browser"
+  },
+  {
+   "id": "term",
+   "from": "cli",
+   "to": "facts",
+   "label": "runs in Node",
+   "variant": "dashed"
+  },
+  {
+   "id": "serve",
+   "from": "site",
+   "to": "page",
+   "label": "serves"
+  }
+ ],
+ "cards": [
+  {
+   "dot": "emerald",
+   "title": "Never shown unless in the facts",
+   "items": [
+    "Numbers and dates in a draft",
+    "Numbers on every card",
+    "Spelled-out numbers fail on purpose"
+   ]
+  }
+ ]
+}
