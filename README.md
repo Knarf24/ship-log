@@ -1,12 +1,31 @@
-# Ship Log
+# 🚢 Ship Log
 
-Turns a GitHub repo's recent work into a build-in-public post you can trust.
+**Live demo:** https://knarf24.github.io/ship-log/
 
-**Live demo:** https://knarf24.github.io/ship-log/ . Read a public repo, see the angle and the numbers, then paste a draft to check it. It runs in your browser with the same code as the command line, so it needs no key and no server. GitHub allows 60 anonymous requests an hour per visitor, and the page reads the newest 30 commits at most.
+**The problem:** posting about what you build is a good habit, but it's easy to get a number wrong or claim more than you
+shipped, and an AI that writes the post for you can make numbers up.
+
+**The app:** turns a GitHub repo's recent work into a build-in-public post you can trust. Read a public repo, see the angle
+and the numbers, then paste a draft to check it: any number or date that is **not in the facts** fails. It also makes
+**eight share cards** from the same numbers.
+
+It runs in your browser with the same code as the command line, so it needs no key and no server. GitHub allows 60
+anonymous requests an hour per visitor, and the page reads the newest 30 commits at most.
+
+> 🔒 **Privacy:** your draft is checked in the browser and the cards are drawn there, so neither is uploaded anywhere.
 
 The plan has six steps. Done so far: step 1 (facts extractor), step 2 (angle picker), step 6 (story cards), and the checking half of steps 4 and 5 (fact sheet and draft checker). Still to come: step 3 and the writing half of steps 4 and 5.
 
-**Step 1, the facts extractor.** It reads a repo's commits, merged
+## Tools used
+
+JavaScript (the same modules run in the browser and in Node.js), the GitHub REST API, Playwright for making cards from the
+command line, and GitHub Actions with GitHub Pages for the demo.
+
+## How it works
+
+### Step 1: the facts extractor
+
+It reads a repo's commits, merged
 pull requests and releases for a time window, then works out the numbers
 (commits, active days, lines changed, most-touched files) with plain code.
 No AI is involved at this stage.
@@ -17,13 +36,17 @@ node src/cli.js Knarf24/gesture-kiosk --since 2026-12-01
 
 Set `GITHUB_TOKEN` if you hit the unauthenticated rate limit (60 requests an hour).
 
-**Step 2, the angle picker.** Tags each commit by its message (fix, cleanup or
+### Step 2: the angle picker
+
+Tags each commit by its message (fix, cleanup or
 feature), then picks the angle: Bug Hunt, Cleanup or Shipped. A tag wins when it
 covers more than half the commits. With no majority, a published release means
 Shipped, and otherwise the newest commit decides. It uses keyword rules only, so
 the same facts always give the same answer.
 
-**Writing and checking a post.** There is no AI inside the tool yet.
+### Writing and checking a post
+
+There is no AI inside the tool yet.
 
 ```bash
 npm run brief -- Knarf24/gesture-kiosk --since 2026-12-14     # the fact sheet and writing rules
@@ -40,7 +63,9 @@ What the checker cannot catch: a wrong claim that has no number in it, such as
 "I fixed everything". Rounded numbers ("about 4,700 lines") fail on purpose.
 Dates are compared in UTC unless you pass `--tz`, so a late-night commit can sit on the next day.
 
-**The cards.** Eight formats of the same repo, so you can pick the one you like
+### The cards
+
+Eight formats of the same repo, so you can pick the one you like
 and post it: a terminal window (the FRANK.OS look), a tape sleeve, a holo trading
 card, an arcade high score, a boarding pass, a receipt, a magazine cover and a
 heatmap poster. All are 1080x1350. A wide 1200x630 summary is made too, for link
@@ -61,6 +86,8 @@ Set `CHROME_PATH` to use a browser you already have. `--tz` makes days and hours
 follow your time zone instead of UTC. It also applies to `facts`, `brief` and
 `check`, so dates in your post and on the cards agree. Commit messages and file
 names are copied as written, so any digits in them are not counted as claims.
+
+### The demo page
 
 The demo page is built from `site/` plus the shared modules in `src/` by
 `npm run build:site`, and published by the "Deploy live demo" workflow. Tests
@@ -85,6 +112,20 @@ card looks the same on every computer. The command line embeds the same files.
 
 `facts.js` reads the repo once, and everything after it is plain code that the demo page and the command line share. The checker and the cards both use the same numbers, so a post and its image can only show what is in the commits.
 Every box is linked to the code it describes in the [interactive version](https://frank-ncube-portfolio.vercel.app/architecture/ship-log.html).
+The diagram was made with [Archify](https://github.com/tt-a1i/archify) from `docs/architecture/architecture.archify.json`, checked against commit `a3f63c7`.
+
+## Files
+
+| File | What it does |
+|---|---|
+| `src/github.js`, `src/facts.js` | Read the repo and work out the facts |
+| `src/angle.js`, `src/summary.js` | Pick the angle and turn the facts into numbers |
+| `src/brief.js`, `src/check.js` | The fact sheet, and the checker that passes or fails a draft |
+| `src/story.js`, `src/cards.js`, `src/formats.js` | The share cards and their eight formats |
+| `src/*cli.js` | The command line: facts, brief, check and card |
+| `site/` | The demo page, its fonts and the saved example |
+| `scripts/build-site.mjs` | Builds the demo page from `site/` and `src/` |
+| `test/` | Tests that run offline |
 
 ## Why plain code first
 
